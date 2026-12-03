@@ -13,7 +13,7 @@ function setChosen(value){chosen=value;renderList();renderCountryStyles();highli
 function worldView(){map.stop();map.fitBounds([[-60,-180],[80,180]],{padding:[12,24],maxZoom:1.5,animate:false});}
 function matchingList(){if(!chosen)return active;if(chosen.type==='feature')return active.filter(p=>chosen.paperIds.includes(p.id));if(chosen.type==='globals')return active.filter(p=>p.globalMap);if(chosen.type==='country')return active.filter(p=>countryCodes(p).includes(chosen.id)||p.globalMap);return active;}
 function renderList(){
- const papers=matchingList();el('area').textContent=chosen?.name||'Worldwide';el('clear-area').hidden=!chosen;
+ const papers=matchingList();el('paper-total').textContent=data.papers.length.toLocaleString('en-US');el('paper-filtered').textContent=papers.length.toLocaleString('en-US');el('area').textContent=chosen?.name||'Worldwide';el('clear-area').hidden=!chosen;
  el('count').textContent=year===null?'Study areas · all result years':`Study areas with results for ${year}`;
  el('selection-detail').hidden=!chosen?.detail;el('selection-detail').textContent=chosen?.detail||'';
  el('papers').innerHTML=papers.map(p=>{
@@ -119,7 +119,7 @@ function renderRegionCounts(){
  el('region-count-help').textContent=`Paper counts by ${levelName.toLowerCase()} · click a number to view papers · finest level: province/state`;
 }
 function selectCountRegion(g,levelName){setChosen({type:'feature',paperIds:g.ids,name:g.name,detail:`${g.name}: ${g.ids.length} papers · ${levelName.toLowerCase()} · ${year??'all result years'}. Global studies are counted separately.`});}
-Promise.all(['data.json?v=zoom-text-en-20261203','countries.geojson','coverage.geojson?v=zoom-text-en-20261203','admin1.geojson?v=zoom-text-en-20261203'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}))).then(([d,w,g,a])=>{
+Promise.all(['data.json?v=live-total-20261203','countries.geojson','coverage.geojson?v=live-total-20261203','admin1.geojson?v=live-total-20261203'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}))).then(([d,w,g,a])=>{
  data=d;footprints=g;adminData=a;
  for(const f of adminData.features){let minx=180,miny=90,maxx=-180,maxy=-90;function walk(a){if(typeof a[0]==='number'){minx=Math.min(minx,a[0]);miny=Math.min(miny,a[1]);maxx=Math.max(maxx,a[0]);maxy=Math.max(maxy,a[1]);}else a.forEach(walk);}walk(f.geometry.coordinates);f._bounds=[minx,miny,maxx,maxy];}
  map=L.map('map',{minZoom:.5,maxZoom:19,zoomSnap:.5,zoomControl:false,preferCanvas:true}).setView([22,10],1.5);
