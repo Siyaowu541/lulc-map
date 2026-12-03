@@ -15,11 +15,11 @@ Updated 2026-12-03: 860 verified tracker papers; original 90 atlas records prese
 - Solid green lines show named administrative regions or published image tiles. Dashed orange lines show reconstructed / approximate research outlines. The exact original GIS clipping mask has not been recovered for every study. Boundaries remain study scope, not classified pixels or reference-label availability.
 - Global studies use a separate domain indicator; a global thematic product does not imply every pixel has samples or a class of interest.
 
-## Geographic pie charts
+## Paper counts on the map
 
-Zoom thresholds: <3 continents, 3–5 countries, 5–8 provinces/states, >=8 local study regions. Click a chart label to zoom and filter the paper list. Pan or zoom to change geographic context; an explicitly selected chart region stays pinned until the user navigates the map.
+The previous pie charts are removed. Numbers show unique paper IDs per named region for the selected result year. A paper is counted once per region, even when it has several samples or result years there. Multi-region papers can count in several regions, so regional numbers are not additive. Global domains remain a separate count; unknown/distributed locations are not assigned arbitrary map positions.
 
-Statistics count papers in this collection, not area or all published research. Every paper has a total weight of one. For multi-country studies its weight is divided equally between countries, then equally between intersecting provinces/states, and then between local study regions. National and continental studies stay separate at finer levels; global studies and unallocated/distributed records are separate in the world chart. One paper is counted once in All years, irrespective of how many result years it has. Charts update with the year filter; they do not use publication dates or count only the viewport. The denominator is displayed as paper-equivalents. Other groups may be expanded; 3% threshold, maximum six main slices.
+Zoom below 5 shows country counts, 5–8 shows explicitly indexed province/state counts, and 8 or higher shows available study-boundary counts. Country-wide papers are not attributed to every province. Missing local boundaries therefore reduce what can be counted at finer scales. Nearby labels are suppressed to avoid overlap; zoom in to see smaller regions. Click any number to filter the paper list to its exact unique paper IDs.
 
 Boundary / temporal evidence for the new batch: [batch50-audit.csv](batch50-audit.csv). Earlier 40-paper audit: [study-area-audit.csv](study-area-audit.csv). Named administrative boundaries are current geographic references and may differ from the historical boundaries used by authors. Figure-derived outlines are for browsing, not measurement.
 
