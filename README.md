@@ -1,4 +1,4 @@
-Synchronization 2026-12-03: {"papers": 860, "withYearIndex": 841, "globalDomains": 27, "withBoundary": 142, "countryOrFinerContext": 743}.
+Synchronization 2026-12-03: {"papers": 860, "withYearIndex": 841, "globalDomains": 27, "withBoundary": 141, "countryOrFinerContext": 743}.
 
 Year filters use the tracker actual-experiment field, not publication years. Mixed windows are explicitly marked. Local boundaries pending recovery remain unresolved; country context is not converted into a false local polygon. Sources and per-paper evidence: tracker-sync-audit.csv.
 
