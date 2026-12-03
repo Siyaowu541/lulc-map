@@ -77,7 +77,6 @@ function regionAnchor(feature){
  return L.latLng(point[1],point[0]);
 }
 function ringArea(ring){let area=0;for(let i=0,j=ring.length-1;i<ring.length;j=i++)area+=ring[j][0]*ring[i][1]-ring[i][0]*ring[j][1];return area/2;}
-const regionNamesZh={Asia:'亚洲',Europe:'欧洲',Africa:'非洲','North America':'北美洲','South America':'南美洲',Oceania:'大洋洲',Antarctica:'南极洲',CHN:'中国',USA:'美国',CAN:'加拿大',BRA:'巴西',GBR:'英国',FRA:'法国',DEU:'德国',ITA:'意大利',ESP:'西班牙',RUS:'俄罗斯',IND:'印度',JPN:'日本',KOR:'韩国',AUS:'澳大利亚',NZL:'新西兰',IDN:'印度尼西亚',VNM:'越南',THA:'泰国',MYS:'马来西亚',PHL:'菲律宾',PAK:'巴基斯坦',BGD:'孟加拉国',NPL:'尼泊尔',IRN:'伊朗',TUR:'土耳其',ETH:'埃塞俄比亚',NGA:'尼日利亚',KEN:'肯尼亚',ZAF:'南非',EGY:'埃及',MEX:'墨西哥',ARG:'阿根廷',COL:'哥伦比亚',NOR:'挪威',SWE:'瑞典',FIN:'芬兰',ISL:'冰岛',Hubei:'湖北',Hunan:'湖南',Shaanxi:'陕西',Shanxi:'山西',Guangdong:'广东',Guangxi:'广西',Fujian:'福建',Sichuan:'四川',Yunnan:'云南',Jiangsu:'江苏',Zhejiang:'浙江',Jiangxi:'江西',Anhui:'安徽',Henan:'河南',Hebei:'河北',Shandong:'山东',Gansu:'甘肃',Qinghai:'青海',Guizhou:'贵州',Hainan:'海南',Liaoning:'辽宁',Jilin:'吉林',Heilongjiang:'黑龙江',Beijing:'北京',Shanghai:'上海',Tianjin:'天津',Chongqing:'重庆',Xinjiang:'新疆',Xizang:'西藏',Tibet:'西藏','Inner Mongolia':'内蒙古',Ningxia:'宁夏'};
 function renderRegionCounts(){
  if(!data||!map||!adminData||!countLayer)return;
  countLayer.clearLayers();const z=map.getZoom(),level=z<3?'continent':z<5?'country':'admin',groups=new Map();
@@ -85,7 +84,7 @@ function renderRegionCounts(){
  if(level==='continent'){
   for(const [key,position] of Object.entries(continents)){
    const ids=[...new Set(active.filter(p=>!p.globalMap&&(p.geoUnits||[]).some(u=>u.continent===key)).map(p=>p.id))];
-   if(ids.length)groups.set(key,{position:L.latLng(position),ids,name:regionNamesZh[key]||key});
+   if(ids.length)groups.set(key,{position:L.latLng(position),ids,name:key});
   }
  }else{
   const features=level==='country'?countries.toGeoJSON().features:adminData.features;
@@ -95,32 +94,32 @@ function renderRegionCounts(){
    if(!ids.length)continue;
    const bounds=L.geoJSON(f).getBounds();if(!map.getBounds().intersects(bounds))continue;
    const position=regionAnchor(f);if(!position)continue;
-   const name=regionNamesZh[level==='country'?key:f.properties.name]||f.properties.name;
+   const name=f.properties.name;
    groups.set(key,{position,ids,name});
   }
  }
- const levelName=level==='continent'?'洲':level==='country'?'国家':'省份 / 州';
- el('region-count-heading').textContent=`按${levelName}统计 · ${year===null?'全部研究年份':year+'年'}`;
+ const levelName=level==='continent'?'Continent':level==='country'?'Country':'Province / state';
+ el('region-count-heading').textContent=`Papers by ${levelName.toLowerCase()} · ${year??'all result years'}`;
  const sorted=[...groups].sort((a,b)=>b[1].ids.length-a[1].ids.length),summary=el('region-count-text');summary.replaceChildren();
  for(const [key,g] of sorted){
-  const button=document.createElement('button');button.textContent=`${g.name} ${g.ids.length}篇`;button.className='region-count-text-item';
+  const button=document.createElement('button');button.textContent=`${g.name} · ${g.ids.length} ${g.ids.length===1?'paper':'papers'}`;button.className='region-count-text-item';
   button.onclick=()=>selectCountRegion(g,levelName);summary.append(button);
  }
- if(!sorted.length)summary.textContent='当前视野没有已明确归属到这一层级的论文。';
+ if(!sorted.length)summary.textContent='No papers are explicitly indexed to this level in the current map view.';
  const globals=active.filter(p=>p.globalMap).length;
- el('region-count-note').textContent=`${level==='continent'?'各洲':'当前地图视野内各地区'}按论文去重计数；跨地区论文可在多个地区出现。全球研究另计 ${globals}篇。${level==='admin'?'未明确省州的论文不分配到具体省州。继续放大仍保持省州层级。':'放大可查看'+(level==='continent'?'国家、':'')+'省州统计。'}`;
+ el('region-count-note').textContent=`Unique papers per ${level==='continent'?'continent':'region in the current map view'}. Multi-region papers may appear in several regions. Global studies are counted separately: ${globals} papers. ${level==='admin'?'Papers without a known province/state are not assigned to one. Further zooming keeps this level.':'Zoom in for '+(level==='continent'?'country and ':'')+'province/state counts.'}`;
  const occupied=[];
  for(const [key,g] of sorted){
   if(!map.getBounds().pad(.15).contains(g.position))continue;
   const pixel=map.latLngToContainerPoint(g.position);if(occupied.some(p=>Math.abs(p.x-pixel.x)<64&&Math.abs(p.y-pixel.y)<49))continue;occupied.push(pixel);
-  const label=`${g.name}：${g.ids.length}篇论文`;
+  const label=`${g.name}: ${g.ids.length} papers`;
   const marker=L.marker(g.position,{keyboard:true,title:label,alt:label,zIndexOffset:900,icon:L.divIcon({className:'paper-count-marker',html:`<span class="paper-count-number">${g.ids.length}</span><span class="paper-count-name">${esc(g.name)}</span>`,iconSize:[80,48],iconAnchor:[40,24]})});
-  marker.bindTooltip(`${esc(label)}<small>点击查看对应论文</small>`);marker.on('click',()=>selectCountRegion(g,levelName));marker.addTo(countLayer);
+  marker.bindTooltip(`${esc(label)}<small>Click to view matching papers</small>`);marker.on('click',()=>selectCountRegion(g,levelName));marker.addTo(countLayer);
  }
- el('region-count-help').textContent=`按${levelName}显示论文数 · 点击数字查看论文 · 最细至省州`;
+ el('region-count-help').textContent=`Paper counts by ${levelName.toLowerCase()} · click a number to view papers · finest level: province/state`;
 }
-function selectCountRegion(g,levelName){setChosen({type:'feature',paperIds:g.ids,name:g.name,detail:`${g.name}：${g.ids.length}篇论文 · 按${levelName}及${year===null?'全部研究年份':year+'年'}统计。全球研究另计。`});}
-Promise.all(['data.json?v=zoom-text-20261203','countries.geojson','coverage.geojson?v=zoom-text-20261203','admin1.geojson?v=zoom-text-20261203'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}))).then(([d,w,g,a])=>{
+function selectCountRegion(g,levelName){setChosen({type:'feature',paperIds:g.ids,name:g.name,detail:`${g.name}: ${g.ids.length} papers · ${levelName.toLowerCase()} · ${year??'all result years'}. Global studies are counted separately.`});}
+Promise.all(['data.json?v=zoom-text-en-20261203','countries.geojson','coverage.geojson?v=zoom-text-en-20261203','admin1.geojson?v=zoom-text-en-20261203'].map(u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}))).then(([d,w,g,a])=>{
  data=d;footprints=g;adminData=a;
  for(const f of adminData.features){let minx=180,miny=90,maxx=-180,maxy=-90;function walk(a){if(typeof a[0]==='number'){minx=Math.min(minx,a[0]);miny=Math.min(miny,a[1]);maxx=Math.max(maxx,a[0]);maxy=Math.max(maxy,a[1]);}else a.forEach(walk);}walk(f.geometry.coordinates);f._bounds=[minx,miny,maxx,maxy];}
  map=L.map('map',{minZoom:.5,maxZoom:19,zoomSnap:.5,zoomControl:false,preferCanvas:true}).setView([22,10],1.5);
