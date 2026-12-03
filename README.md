@@ -1,8 +1,12 @@
+Synchronization 2026-12-03: {"papers": 860, "withYearIndex": 841, "globalDomains": 27, "withBoundary": 142, "countryOrFinerContext": 743}.
+
+Year filters use the tracker actual-experiment field, not publication years. Mixed windows are explicitly marked. Local boundaries pending recovery remain unresolved; country context is not converted into a false local polygon. Sources and per-paper evidence: tracker-sync-audit.csv.
+
 # LULC Reference Atlas
 
 Public Leaflet map: https://siyaowu541.github.io/lulc-map/
 
-Updated 2026-10-28: original 40 mapped papers plus 50 newly uploaded papers (90 map records). The Google tracker also holds a separate 20-paper batch that is not part of this map release. Map IDs follow the tracker, so IDs 41–60 are not in this geographic collection.
+Updated 2026-12-03: 860 verified tracker papers; original 90 atlas records preserved.
 
 - Select study/result years from 2000 to 2026, or All years. Publication year never determines the time filter.
 - Independent observation epochs retain gaps. For example, the Potapov global release appears in 2000 and 2020, not every intermediate year. Forecast years are excluded from observed map results.
